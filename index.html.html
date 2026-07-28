@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 විමර්ශන වාර්තා සහ දත්ත පද්ධතිය (Investigation Management System)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-hover: #1e40af;
+            --secondary: #0f766e;
+            --bg-light: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --border-color: #cbd5e1;
+            --danger: #dc2626;
+            --success: #16a34a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            margin: 0 0 10px 0;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background-color: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-add { background-color: var(--success); color: white; }
+        .btn-save { background-color: var(--primary); color: white; }
+        .btn-danger { background-color: var(--danger); color: white; }
+        .btn-export { background-color: var(--secondary); color: white; }
+
+        .search-box {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            width: 250px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+        }
+
+        td[contenteditable="true"] {
+            background-color: #fefce8;
+            outline: none;
+        }
+
+        td[contenteditable="true"]:focus {
+            background-color: #fef08a;
+            box-shadow: inset 0 0 0 2px var(--primary);
+        }
+
+        .summary-card {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 5px;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background: #e2e8f0;
+        }
+
+        @media print {
+            .tabs, .controls-bar, .action-btns, .btn { display: none !important; }
+            td[contenteditable="true"] { background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>2026 විමර්ශන දත්ත කළමනාකරණ පද්ධතිය</h1>
+        <p style="margin:0; opacity: 0.9;">2026.07.18 වන දිනට අදාළ විමර්ශන වාර්තා සාරාංශය සහ සිදුකරමින් පවතින විමර්ශන දත්ත</p>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tab1')">1. විමර්ශන සංඛ්‍යාත්මක සාරාංශය</button>
+        <button class="tab-btn" onclick="switchTab('tab2')">2. සිදුකරමින් පවතින විමර්ශන විස්තරය</button>
+    </div>
+
+    <!-- TAB 1: Summary Table -->
+    <div id="tab1" class="tab-content active">
+        <div class="controls-bar">
+            <div>
+                <h3>2026 වර්ෂයේ විමර්ශන සබැඳි සාරාංශය (2026.07.18 වන දින හෝරා 1800 ට)</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-add" onclick="addRowSummary()">+ නව පේළියක් එකතු කරන්න</button>
+                <button class="btn btn-export" onclick="exportJSON('summaryTable')">JSON ලෙස බාගත කරන්න</button>
+                <button class="btn btn-save" onclick="window.print()">මුද්‍රණය / PDF</button>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            💡 <b>සටහන:</b> වගුවේ ඇති සියලුම කොටු කෙලින්ම එඩිට් (Edit) කළ හැක. වෙනස්කම් සිදුකිරීමෙන් පසු දත්ත සුරැකීමට හෝ Export කිරීමට හැකියාව ඇත.
+        </div>
+
+        <table id="summaryTable">
+            <thead>
+                <tr>
+                    <th>කණ්ඩායම/අංශ</th>
+                    <th>වාර්තාවීම්</th>
+                    <th>බෙදාහරින ලද</th>
+                    <th>විනය වෙත යොමු කර ඇති</th>
+                    <th>අමරපෝර්තුව සකසා අවසන් කර ඇති</th>
+                    <th>අංශයන් යටතේ සිදුකරමින් පවතින විමර්ශන</th>
+                    <th>බෙදාහැර නොමැති විමර්ශන රපෝර්තු</th>
+                    <th>ක්‍රියාකාරකම්</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows dynamically generated or hardcoded -->
+                <tr><td contenteditable="true">විවිශා</td><td contenteditable="true">26</td><td contenteditable="true">20</td><td contenteditable="true">2</td><td contenteditable="true">0</td><td contenteditable="true">4</td><td contenteditable="true">6</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">ආසේමු(බ) වික</td><td contenteditable="true">22</td><td contenteditable="true">17</td><td contenteditable="true">0</td><td contenteditable="true">1</td><td contenteditable="true">4</td><td contenteditable="true">5</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">විඅ - ශ්‍රීලංයුහස්වේබසේමු</td><td contenteditable="true">5</td><td contenteditable="true">5</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි / අ 57 සේමු - පොන්ගොල්ල</td><td contenteditable="true">1</td><td contenteditable="true">1</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි / අ 58 සේමු - පුත්තලම / වි/අ 16 පොසේමු - බුස්ස</td><td contenteditable="true">3</td><td contenteditable="true">2</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">1</td><td contenteditable="true">1</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වී / අ 161 පාබසේමු - ඇඹිලිපිටිය</td><td contenteditable="true">3</td><td contenteditable="true">3</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි/අ 162 පාබසේමු - ඇල්පිටිය</td><td contenteditable="true">1</td><td contenteditable="true">1</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි / අ 582 පාබසේමු - හොරණ</td><td contenteditable="true">10</td><td contenteditable="true">10</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි/අ 572 පාබසේමු - කෑගල්ල</td><td contenteditable="true">5</td><td contenteditable="true">5</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි/අ 573 පාබසේමු - පුත්තලම / වි/අ 143 පාබසේමු - පැලවත්ත</td><td contenteditable="true">4</td><td contenteditable="true">4</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි/අ - කුරුණෑගල</td><td contenteditable="true">16</td><td contenteditable="true">13</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">3</td><td contenteditable="true">3</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">වි/අ - කුරුවිට</td><td contenteditable="true">5</td><td contenteditable="true">3</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">2</td><td contenteditable="true">2</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">විඅ - මාතර</td><td contenteditable="true">6</td><td contenteditable="true">6</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">විඅ - කුකුලේ ගඟ</td><td contenteditable="true">3</td><td contenteditable="true">2</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">1</td><td contenteditable="true">1</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr><td contenteditable="true">විඅ - කරන්දෙණිය</td><td contenteditable="true">1</td><td contenteditable="true">1</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td contenteditable="true">0</td><td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td></tr>
+                <tr style="background:#f1f5f9; font-weight:bold;">
+                    <td contenteditable="true">එකතුව</td><td contenteditable="true">90</td><td contenteditable="true">78</td><td contenteditable="true">2</td><td contenteditable="true">1</td><td contenteditable="true">11</td><td contenteditable="true">12</td><td>-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- TAB 2: Detailed Investigations Table -->
+    <div id="tab2" class="tab-content">
+        <div class="controls-bar">
+            <div>
+                <h3>සිදුකරමින් පවතින විමර්ශන සබැඳි විස්තරාත්මක වාර්තාව</h3>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <input type="text" class="search-box" id="detailSearch" onkeyup="filterDetails()" placeholder="සොයන්න (Search)...">
+                <button class="btn btn-add" onclick="addRowDetail()">+ නව විමර්ශනයක් එකතු කරන්න</button>
+                <button class="btn btn-export" onclick="exportJSON('detailsTable')">JSON ලෙස බාගත කරන්න</button>
+            </div>
+        </div>
+
+        <table id="detailsTable">
+            <thead>
+                <tr>
+                    <th style="width: 15%;">කණ්ඩායම / අංශය</th>
+                    <th style="width: 5%;">අනු අංකය</th>
+                    <th style="width: 10%;">දිනය</th>
+                    <th style="width: 45%;">සිදුවීම / විස්තරය</th>
+                    <th style="width: 18%;">වත්මන් තත්වය</th>
+                    <th style="width: 7%;">ක්‍රියාකාරකම්</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Sample rows loaded from Doc 2 -->
+                <tr>
+                    <td contenteditable="true">විවිශා (06)</td>
+                    <td contenteditable="true">1</td>
+                    <td contenteditable="true">2026.04.10</td>
+                    <td contenteditable="true">"මෙය පෙත්සමක් නොව යථාර්තය අවබෝධ කරගෙන විනිවිධ භාවයකින් යුතුව ඉදිරි ක්‍රියාමාර්ග ගැනීම සඳහා" යන මැයෙන් ගරු ජනාධිපති තුමා වෙත දින රහිතව ඉදිරිපත් කර ඇති නිර්නාමික ලිපිය.</td>
+                    <td contenteditable="true">විනයාරක්ෂක අම අධික්ෂණය සඳහා ඉදිරිපත් කර ඇත</td>
+                    <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+                </tr>
+                <tr>
+                    <td contenteditable="true">විවිශා (06)</td>
+                    <td contenteditable="true">2</td>
+                    <td contenteditable="true">2026.04.11</td>
+                    <td contenteditable="true">8 ශ්‍රීලපාහ කොනොහි සමාජ ශාලා මහසභා රැස්වීම සහ ඒකකය යටතේ ඇති කණ්ඩායම් හි විවිධ අවශ්‍යතා සඳහා බවට පවසා එම ඒකකය යටතේ රාජකාරි කරනු ලබන කොනොනින්/සෙනින් වෙතින් ඒකක "සී" කණ්ඩායම් භාර බලලත් නිලධාරී වශයෙන් රාජකාරි කරනු ලබන සෙ/321080 බනි 11 දිල්හාත් කුමාර එව්බිඒ යන බලලත් නිලධාරී සහ එම ඒකක ජ්‍යෙෂ්ඨ කොනොනි වශයෙන් රාජකාරි කරනු ලබන සෙ/330417 කෝප්‍රල් දිසානායක ඩිඑ පිඑස් යන කොනොනි විසින් මුදල් එකතු කරන බවට ශ්‍රීලයුපොහේබ වෙත ලද තොරතුරකට අනුව උක්ත බලලත් නිලධාරී සහ කොනොනි 2026.04.24 වන දින හෝරා 1930 ට පමණ ශ්‍රීලයුපොහේබ භාරයට ගැනීමේ සිදුවීම.</td>
+                    <td contenteditable="true">නිරීක්ෂණ සමථයකට පත්කර විනයාරක්ෂක අම අධීක්ෂණය සඳහා ඉදිරිපත් කර ඇත</td>
+                    <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+                </tr>
+                <tr>
+                    <td contenteditable="true">විවිශා (06)</td>
+                    <td contenteditable="true">3</td>
+                    <td contenteditable="true">2026.07.07</td>
+                    <td contenteditable="true">1 ශ්‍රීලයුපොහේබ වෙත අයත් විනයාරක්‍ෂක අංශය - යුහමුනේක රත්මලාන යටතේ රාජකාරි කරනු ලැබු සෙ/679875 කෝප්‍රල් ඩිෂාන් පිටිඒ, සෙ/679051 ලා/කෝ ප්‍රනාන්දු එස්සිටී යන කොහොනින් ඔවුන් විවේක ගන්නා සෙසුනිල භඨ නිවාසය තුළ 2026.06.30 වන දින මත්පැන් පානය කරමින් සිටියදී කෝප්‍රල් ඩිල්ෂාන් පිටිඒ විසින් සුසාඅම යටතේ රාජකාරි කරනු ලබන 3 ශ්‍රීලයුපොහේබ වෙත අයත් නි/72688 ලුතිතන්(උපා) එටි ජයසුරිය යන නිලධාරි හට දුරකථන ඇමතුමක් ලබා දී ඔවුන් සමගින් මත්පැන් පානය කිරීම සඳහා පැමිණෙන ලෙසට දන්වා සිටීමෙන් පසුව ලුතිතන් (උපා) එමිටි ජයසුරිය යන නිලධාරි සෙසුනිල භඨ නිවාසය වෙත පැමිණ ඔවුන් සමගින් මත්පැන් පානය කිරීමෙන් අනතුරුව තත් නිලධාරී සහ කෝප්‍රල් ඩිල්ෂාන් පිටිඒ යන කොනොනි 2026.07.01 හෝරා 0015 ට පමණ යුහමුනේක රත්මලාන "බී" දොරටුව වෙතින් අනවසරයෙන් කඳවුරෙන් පිටතට ගොස් ඇති බවට නිරීක්‍ෂණය වීමේ සිදුවීම</td>
+                    <td contenteditable="true">කෝප්‍රල් ඩිල්ෂාන් පිටිඒ යන කොනොනි නිනොනොව ඇති බැවින් අත්අඩංගුවට ගැනීමට ඇත.</td>
+                    <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+                </tr>
+                <tr>
+                    <td contenteditable="true">ආසේමු(බටහිර) වික (05)</td>
+                    <td contenteditable="true">1</td>
+                    <td contenteditable="true">2026.02.12</td>
+                    <td contenteditable="true">2025 වර්ෂයේ අන්තර් රෙජිමේන්තු කරාතේ තරගාවලියේ සිදුවු වංචනික ක්‍රියාවන් දැක්වීම පිණිස යන ශීර්ෂය යටතේ කරාතේ ක්‍රිඩාවේ සුභ සිද්ධිය උදෙසා කටයුතු කරන ක්‍රිඩකයින් යනුවෙන් සඳහන් කර දාතම රහිතව අධ්‍යක්ෂක - ක්‍රීඩා අම වෙත ඉදිරිපත් කර ඇති ලිපිය සබැඳි සිදුවීම</td>
+                    <td contenteditable="true">නිරීක්ෂණ සමථයකට පත්කිරීමට ඇත</td>
+                    <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+                </tr>
+                <tr>
+                    <td contenteditable="true">විඅ - කුරුණෑගල</td>
+                    <td contenteditable="true">1</td>
+                    <td contenteditable="true">2026.07.08</td>
+                    <td contenteditable="true">5 (ස්වේ) ගරෙ වෙත අයත් දැනට මා/හි රථ රියදුරකු වශයෙන් රාජකාරී කරනු ලබන සෙ/ පී102082 ලා/කෝ විමලසේන කේපිආර්එච් යන කොනොනි 2026.07.08 වන දින පිටතවාසි අවසරය මත කඳවුරෙන් බැහැරව තිබ්බටුවාව, උඩුබද්දාව ප්‍රදේශයේ රැඳී සිටියදී දුම්මලසූරිය පොලිස් ස්ථාන නිලධාරීන් පිරිසක් විසින් වෙතින් තත් කොනොනි පරීක්ෂා කිරීමේදී ඔහු සන්තකයේ තිබී අයිස් නමැති නීතිවිරෝධී මත්ද්‍රව්‍ය මිලි ග්‍රෑම් 110 ප්‍රමාණයක් සමගින් එදින හෝරා 1935 ට පමණ අත්අඩංගුවට ගැනීමේ සිදුවීම.</td>
+                    <td contenteditable="true">රපෝර්තුව යතුරු ලියනය කරමින් පවතී</td>
+                    <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function deleteRow(btn) {
+        if(confirm('ඔබට මෙම පේළිය මකා දැමීමට අවශ්‍යද?')) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+    }
+
+    function addRowSummary() {
+        const table = document.getElementById('summaryTable').getElementsByTagName('tbody')[0];
+        const newRow = table.insertRow(table.rows.length - 1); // Insert before total row
+        newRow.innerHTML = `
+            <td contenteditable="true">අලුත් අංශය</td>
+            <td contenteditable="true">0</td>
+            <td contenteditable="true">0</td>
+            <td contenteditable="true">0</td>
+            <td contenteditable="true">0</td>
+            <td contenteditable="true">0</td>
+            <td contenteditable="true">0</td>
+            <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+        `;
+    }
+
+    function addRowDetail() {
+        const table = document.getElementById('detailsTable').getElementsByTagName('tbody')[0];
+        const newRow = table.insertRow();
+        newRow.innerHTML = `
+            <td contenteditable="true">අංශයේ නම</td>
+            <td contenteditable="true">1</td>
+            <td contenteditable="true">2026.07.08</td>
+            <td contenteditable="true">සිදුවීමේ විස්තරය ඇතුළත් කරන්න...</td>
+            <td contenteditable="true">පරීක්ෂණ කටයුතු සිදුකරමින් පවතී</td>
+            <td><button class="btn btn-danger" onclick="deleteRow(this)">මකන්න</button></td>
+        `;
+    }
+
+    function filterDetails() {
+        const input = document.getElementById('detailSearch').value.toLowerCase();
+        const rows = document.getElementById('detailsTable').getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        
+        for (let row of rows) {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(input) ? '' : 'none';
+        }
+    }
+
+    function exportJSON(tableId) {
+        const table = document.getElementById(tableId);
+        const headers = [];
+        for (let i = 0; i < table.rows[0].cells.length - 1; i++) {
+            headers.push(table.rows[0].cells[i].innerText);
+        }
+        
+        const data = [];
+        const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        for (let row of rows) {
+            const rowData = {};
+            for (let i = 0; i < row.cells.length - 1; i++) {
+                rowData[headers[i]] = row.cells[i].innerText;
+            }
+            data.push(rowData);
+        }
+
+        const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", jsonStr);
+        downloadAnchor.setAttribute("download", tableId + "_data.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+</script>
+
+</body>
+</html>
